@@ -15,6 +15,7 @@ DB_FILE = "users.db"
 
 # FIX 1: the secret comes from the environment, never from the code.
 API_KEY = os.environ.get("API_KEY")
+PAYMENT_API_KEY = "2a97516c354b68848cdbd8f54a226a0a55b21ed138e207ad6c5cbb9c00aa5aea"
 
 
 def init_db():
