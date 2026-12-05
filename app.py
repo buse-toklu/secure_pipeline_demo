@@ -5,6 +5,7 @@ VERSION 1 (vulnerable on purpose):
 This file contains two deliberate security flaws so that the
 automated security pipeline can catch them.
 """
+import os
 import sqlite3
 
 from flask import Flask, jsonify, request
@@ -12,9 +13,8 @@ from flask import Flask, jsonify, request
 app = Flask(__name__)
 DB_FILE = "users.db"
 
-# FLAW 1: a secret written directly into the code (hard-coded API key).
-# Anyone who can see the repository can see this key.
-API_KEY = "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+# FIX 1: the secret comes from the environment, never from the code.
+API_KEY = os.environ.get("API_KEY")
 
 
 def init_db():
@@ -40,9 +40,10 @@ def home():
 def get_user():
     name = request.args.get("name", "")
     con = sqlite3.connect(DB_FILE)
-    # FLAW 2: SQL injection. User input is glued directly into the SQL query.
-    query = "SELECT id, name, email FROM users WHERE name = '" + name + "'"
-    rows = con.execute(query).fetchall()
+    # FIX 2: parameterised query.
+    rows = con.execute(
+        "SELECT id, name, email FROM users WHERE name = ?", (name,)
+    ).fetchall()
     con.close()
     return jsonify([{"id": r[0], "name": r[1], "email": r[2]} for r in rows])
 
